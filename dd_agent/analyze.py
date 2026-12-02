@@ -168,6 +168,15 @@ def analyze(bundle: Bundle) -> Analysis:
         a.holders_count = holders_attrs.get("holders_count")
         dist = holders_attrs.get("distribution_percentage") or {}
         a.top10_holder_pct = _f(dist.get("top_10"))
+        if a.top10_holder_pct is None:
+            # Live Pro API shape (verified 2026-12-03): attributes carry a
+            # `holders` list (top 10, each with a `percentage` string) and no
+            # distribution summary — sum the listed percentages.
+            holders_list = holders_attrs.get("holders") or []
+            pcts = [_f(h.get("percentage")) for h in holders_list[:10]]
+            pcts = [p for p in pcts if p is not None]
+            if pcts:
+                a.top10_holder_pct = sum(pcts)
 
     # --- Score (transparent rubric, normalised over available factors) -------
     factors: list[ScoreFactor] = []
