@@ -1,0 +1,8 @@
+[dd-agent] resolving 'JUP' … (free tier (no API key))
+[dd-agent] token: Jupiter (JUP) address=JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN coingecko_id=jupiter-exchange-solana
+[dd-agent] fetching market data, price history, onchain liquidity, comparables …
+
+  Jupiter (JUP) — Moderate — proceed with caution — score 49/100
+  price $0.241941 · market cap $803.11M · 24h -2.92% · DEX reserves $3.49M
+  memo:      examples/jup-memo.md
+  dashboard: examples/jup-dashboard.html
