@@ -126,7 +126,8 @@ def analyze(bundle: Bundle) -> Analysis:
     by_day: dict[str, float] = {}
     import datetime as _dt
     for ts_ms, price in prices:
-        day = _dt.datetime.utcfromtimestamp(ts_ms / 1000).strftime("%Y-%m-%d")
+        day = _dt.datetime.fromtimestamp(
+            ts_ms / 1000, tz=_dt.timezone.utc).strftime("%Y-%m-%d")
         by_day[day] = float(price)
     closes = [by_day[d] for d in sorted(by_day)]
     a.hist_days = len(closes)
