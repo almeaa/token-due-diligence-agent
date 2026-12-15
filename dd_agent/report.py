@@ -155,7 +155,7 @@ def render_markdown(bundle: Bundle, a: Analysis, client: CoinGeckoClient) -> str
     lines.append("- Mint/freeze authority and token-program security flags are **not "
                  "exposed by the CoinGecko API**; verifying them needs a Solana RPC "
                  "call (`getAccountInfo` on the mint) — listed as an open item in "
-                 "BUILD_NOTES.md rather than guessed here.")
+                 "docs/BUILD_NOTES.md rather than guessed here.")
     gt_info = ((bundle.gt_info or {}).get("data") or {}).get("attributes") or {}
     if gt_info.get("gt_score"):
         lines.append(f"- GeckoTerminal trust score (gt_score): **{float(gt_info['gt_score']):.0f}/100**")
