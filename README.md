@@ -1,5 +1,10 @@
 # Token Due-Diligence Agent
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Stdlib only](https://img.shields.io/badge/deps-stdlib%20only-brightgreen.svg)](#quick-start)
+[![No API key required](https://img.shields.io/badge/API%20key-not%20required-brightgreen.svg)](#optional-api-key)
+
 An AI-agent research tool that writes a **due-diligence memo for any Solana
 token** from live CoinGecko data. Give it a Solana mint address or a ticker,
 and it gathers market data, 30 days of price history, onchain DEX liquidity
@@ -62,7 +67,7 @@ Never commit a real key — `.env` is git-ignored.
 
 ## Sample output
 
-Live run against Jupiter (JUP) on 2 Dec 2026 — full memo in
+Live runs against Jupiter (JUP) on 2 Dec 2026 — full memo in
 [`examples/jup-memo.md`](examples/jup-memo.md):
 
 ![Terminal run](docs/screenshots/terminal-run.png)
@@ -71,7 +76,16 @@ Live run against Jupiter (JUP) on 2 Dec 2026 — full memo in
 
 ![Dashboard for BONK](docs/screenshots/dashboard-bonk.png)
 
-Verdict for that run: **“Moderate — proceed with caution”, 49/100** —
+Two runs, two scores — both honest, because the scored factors differ:
+
+* **Free tier (no key): 49/100 — "Moderate — proceed with caution".**
+  5 factors scored; holder concentration could not be checked
+  (the `top_holders` endpoint returns HTTP 401 without a key).
+  This is the run shown in the dashboard screenshot above.
+* **Analyst key: 44/100 — "High risk / speculative".**
+  6 factors scored; top-10 holders own 64.6% of supply, so the holder
+  factor scores only 5/20. This is the run in `examples/jup-memo.md`.
+
 JUP scored well on market-cap tier and volatility, poorly on DEX liquidity
 depth (tracked DEX reserves were only 0.43% of market cap — most JUP volume
 is on centralised exchanges, which this agent does not measure) and on
@@ -113,7 +127,7 @@ concentration on the free tier).
   layer, for this tool.
 * Known gap (documented, not guessed): mint/freeze authority is not exposed
   by the CoinGecko API. Verifying it needs a Solana RPC `getAccountInfo`
-  call on the mint — on the roadmap in `BUILD_NOTES.md`.
+  call on the mint — on the roadmap below.
 
 ## Scoring rubric (transparent, 100 pts, normalised over available factors)
 
@@ -134,16 +148,49 @@ are normalised to 100 — the memo always says how many factors were scored.
 ```
 main.py                  entry point
 dd_agent/
+  __init__.py            package version
+  __main__.py            `python -m dd_agent`
   client.py              CoinGecko/GeckoTerminal client: pacing, backoff, provenance log
   resolve.py             address/ticker/name -> token identity
   collect.py             fetches all sections, tolerates missing pieces
   analyze.py             derived metrics + scoring rubric + risk flags
   report.py              Markdown memo + static HTML dashboard renderers
   cli.py                 argument parsing and run summary
-examples/                real sample outputs (JUP memo + dashboard)
-docs/screenshots/        screenshots of real runs
-BUILD_NOTES.md           build status, free-tier limits, submission checklist
+tests/                   stdlib unittest suite (no network, no API key)
+examples/                real sample outputs (JUP + BONK memos and dashboards)
+docs/
+  screenshots/           screenshots of real runs
+  BUILD_NOTES.md         maintainer build notes
 ```
+
+## Development
+
+```bash
+python3 -m unittest discover -s tests -v   # tests (no network, no key)
+python3 -m compileall dd_agent main.py     # byte-compile check
+```
+
+CI runs both on Python 3.10, 3.11 and 3.12 for every push and pull
+request (see `.github/workflows/ci.yml`).
+
+## Roadmap
+
+- [ ] **Mint/freeze authority check** — Solana RPC `getAccountInfo` on the
+  mint; the one security flag the CoinGecko API cannot provide.
+- [ ] **Multi-chain support** — same memo format for Base / Ethereum tokens
+  via GeckoTerminal's other networks.
+- [ ] **Historical memos** — re-run a token weekly and diff the score over
+  time (liquidity / holder drift).
+- [ ] **GitHub Pages demo** — publish `examples/jup-dashboard.html` as a
+  live demo link.
+- [ ] **Demo video (≤ 3 min)** — live run, memo walkthrough, provenance
+  appendix (script in `docs/BUILD_NOTES.md`).
+
+## Contributing
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Short version: stdlib only, no secrets, no invented data, add a test for
+behaviour changes, and open an issue before changing the scoring rubric.
 
 ## Attribution
 
